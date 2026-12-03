@@ -23,9 +23,17 @@ sealed interface StatusUIDetail {
     object Error : StatusUIDetail
     object Loading : StatusUIDetail
 }
-class DetailViewModel(savedStateHandle: SavedStateHandle, private val repositoryDataSiswa: RepositoryDataSiswa):ViewModel() {
 
-    private val idSiswa: Int = checkNotNull(savedStateHandle[DestinasiDetail.itemIdArg])
+class DetailViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repositoryDataSiswa: RepositoryDataSiswa
+) : ViewModel() {
+
+    private val idSiswa: Int = checkNotNull(
+        savedStateHandle.get<Int>(DestinasiDetail.itemIdArg)
+            ?: savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toIntOrNull()
+    )
+
     var statusUIDetail: StatusUIDetail by mutableStateOf(StatusUIDetail.Loading)
         private set
 
@@ -33,16 +41,16 @@ class DetailViewModel(savedStateHandle: SavedStateHandle, private val repository
         getSatuSiswa()
     }
 
-    fun getSatuSiswa(){
+    fun getSatuSiswa() {
         viewModelScope.launch {
             statusUIDetail = StatusUIDetail.Loading
             statusUIDetail = try {
                 StatusUIDetail.Success(satusiswa = repositoryDataSiswa.getSatuSiswa(idSiswa))
-            }
-            catch (e: IOException){
+            } catch (e: IOException) {
                 StatusUIDetail.Error
-            }
-            catch (e: HttpException){
+            } catch (e: HttpException) {
+                StatusUIDetail.Error
+            } catch (e: Exception) {
                 StatusUIDetail.Error
             }
         }
@@ -50,12 +58,15 @@ class DetailViewModel(savedStateHandle: SavedStateHandle, private val repository
 
     @SuppressLint("SuspiciousIndentation")
     suspend fun hapusSatuSiswa() {
-        val resp: Response<Void> = repositoryDataSiswa.hapusSatuSiswa(idSiswa)
-
-        if (resp.isSuccessful){
-            println("Sukses Hapus Data : ${resp.message()}")
-        }else{
-            println("Gagal Hapus Data : ${resp.errorBody()}")
+        try {
+            val resp: Response<Void> = repositoryDataSiswa.hapusSatuSiswa(idSiswa)
+            if (resp.isSuccessful) {
+                println("Sukses Hapus Data : ${resp.message()}")
+            } else {
+                println("Gagal Hapus Data : ${resp.errorBody()}")
+            }
+        } catch (e: Exception) {
+            println("Error Hapus Data: ${e.message}")
         }
     }
 }
