@@ -28,7 +28,7 @@ fun DetailSiswa.toDataSiswa(): DataSiswa = DataSiswa(
 )
 
 fun DataSiswa.toUiStateSiswa(isEntryValid: Boolean = false): UIStateSiswa = UIStateSiswa(
-    detailsSiswa = this.toDetailSiswa(),
+    detailSiswa = this.toDetailSiswa(),
     isEntryValid = isEntryValid
 )
 
